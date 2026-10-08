@@ -64,9 +64,12 @@ process LIMA {
     """
 
     stub:
+    def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch dummy.counts
-    touch dummy.report
-    touch dummy.summary
+    touch ${prefix}.bam
+    touch ${prefix}.bam.pbi
+    touch ${prefix}.counts
+    touch ${prefix}.report
+    touch ${prefix}.summary
     """
 }
