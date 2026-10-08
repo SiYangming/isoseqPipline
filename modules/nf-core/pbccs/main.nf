@@ -41,8 +41,8 @@ process PBCCS {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.chunk1.bam
-    touch ${prefix}.chunk1.bam.pbi
+    touch ${prefix}.chunk${chunk_num}.bam
+    touch ${prefix}.chunk${chunk_num}.bam.pbi
     touch ${prefix}.report.txt
     touch ${prefix}.report.json
     echo "" | gzip > ${prefix}.metrics.json.gz
