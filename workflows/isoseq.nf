@@ -30,6 +30,9 @@ include { CHUNKER as CHUNKER_INPUT_FASTAS          } from '../subworkflows/local
 //
 include { GSTAMA_FILELIST }                         from '../modules/local/gstama/filelist/main'
 include { GSTAMA_FILELIST as GSTAMA_FILELIST_ALL }  from '../modules/local/gstama/filelist/main'
+include { FLAIR_ALIGN }                             from '../modules/local/flair/align/main'
+include { FLAIR_CORRECT }                           from '../modules/local/flair/correct/main'
+include { FLAIR_COLLAPSE }                          from '../modules/local/flair/collapse/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -84,8 +87,11 @@ workflow ISOSEQ {
         SET_PRIMERS_CHANNEL(params.primers) // primers fasta
         ch_primers = SET_PRIMERS_CHANNEL.out.data
     }
-    if (params.aligner == "ultra") {
+    // GTF required for uLTRA and for FLAIR correct/collapse
+    ch_gtf_meta = channel.empty()
+    if (params.aligner == "ultra" || genome_gtf) {
         SET_GTF_CHANNEL(genome_gtf)     // genome gtf
+        ch_gtf_meta = SET_GTF_CHANNEL.out.data.map { it -> [ [id:'genome'], it ] }
     }
 
     // Dispatch inputs to redistribute them to their ad hoc starting point
@@ -95,6 +101,7 @@ workflow ISOSEQ {
             lima   : meta.start_from == "lima"
             refine : meta.start_from == "refine"
             mapping: meta.start_from == "mapping"
+            flair  : meta.start_from == "flair"
         }
         .set { ch_seq_data }
     // ch_seq_data.ccs.view    { it -> "BRANCH: ccs    : $it" }
@@ -155,6 +162,23 @@ workflow ISOSEQ {
         .concat(CHUNKER_INPUT_FASTAS.out.fastas)
         .set { ch_input_fastas }
     // ch_input_fastas.view { meta, fa -> println("ch_input_fastas.out.fasta: $meta | $fa") }
+
+    // FLAIR: full-length transcript quantification from FASTQ/FASTA (bypasses TAMA)
+    ch_flair_reads = ch_seq_data.flair.map { meta, reads, _pbi -> [ meta, reads ] }
+    FLAIR_ALIGN(
+        ch_flair_reads,
+        SET_FASTA_CHANNEL.out.data.map { it -> [ [id:'genome'], it ] }
+    )
+    FLAIR_CORRECT(
+        FLAIR_ALIGN.out.bed,
+        ch_gtf_meta
+    )
+    FLAIR_COLLAPSE(
+        ch_flair_reads,
+        FLAIR_CORRECT.out.bed,
+        SET_FASTA_CHANNEL.out.data.map { it -> [ [id:'genome'], it ] },
+        ch_gtf_meta
+    )
 
     // Align FLNCs: User can choose between minimap2 and uLTRA aligners
     if (params.aligner == "ultra") {

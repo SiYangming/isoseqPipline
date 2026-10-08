@@ -4,8 +4,8 @@ process GSTAMA_MERGE {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/gs-tama:1.0.3--hdfd78af_0' :
-        'quay.io/biocontainers/gs-tama:1.0.3--hdfd78af_0' }"
+        'docker://quay.io/bioinfortools/gs-tama:1.0.4' :
+        'quay.io/bioinfortools/gs-tama:1.0.4' }"
 
     input:
     tuple val(meta), path(bed)

@@ -3,6 +3,28 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.1.0dev - [2026-10-08]
+
+Fork sync onto nf-core/isoseq **3.0.1**, then re-apply local-only capabilities.
+
+### `Added`
+
+- **`start_from=flair`**: FLAIR align → correct → collapse path for full-length FASTQ/FASTA inputs (ONT or PacBio FLNC), without TAMA
+- **Server profiles**: `server`, `large_genome`, `server_large_genome` with PublicDB genome map and resource overrides
+- **Docker A+C**: `docker.runOptions = '-u $(id -u):$(id -g)'` plus `docker.fixOwnership = true`
+- **PBCCS chemistry bundle**: `conf/pbccs-chem-bundle/` for SMRT Analysis 4.0 BAM compatibility
+- Hidden path helpers: `fasta_base_path`, `bam_base_path`, `primers_base_path`
+- Local testdata, plant samplesheets (`T6`, `Medicago_truncatula`), `SERVER_RUN_GUIDE.md`, `scripts/run_T6.sh`
+
+### `Changed`
+
+- **gs-tama**: pin container/conda to custom `gs-tama:1.0.4` (`quay.io/bioinfortools`, `YangmingSi` channel)
+- Samplesheets migrated to `sample,seq_data,pbi,start_from` (replacing local `--entrypoint` model)
+
+### `Removed`
+
+- Global `--entrypoint` parameter (superseded by per-row `start_from`)
+
 ## v3.0.1 - Mended Zooble [22/09/2026]
 
 Patch release fixing reference genome resolution when `--genome` is used.

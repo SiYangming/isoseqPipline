@@ -15,6 +15,7 @@ enters the pipeline, so a single run can mix raw subreads with data that has alr
 been through CCS, LIMA or refine:
 
 - `ccs` — raw subreads; runs the full pipeline (CCS, LIMA, refine, mapping)
+- `flair` — full-length FASTQ/FASTA; runs FLAIR align → correct → collapse (local extension; skips Iso-Seq/TAMA)
 - `lima` — CCS consensuses; skips CCS generation
 - `refine` — Full Length reads produced by LIMA; skips CCS and LIMA
 - `mapping` — long reads in FASTA; skips Iso-Seq preprocessing entirely
@@ -35,7 +36,7 @@ The samplesheet is a comma-separated file with 4 columns, and a header row as sh
 | `sample`     | Sample name. It must not contain spaces. Output files are prefixed with `<sample>_<N>` where `N` is the 0-based row number in the samplesheet (see [output documentation](output.md)).                                                         |
 | `seq_data`   | The path to the sequence file. A BAM file for subreads, Consensus Circular Sequences or Full Length sequences. A fasta file for long reads.                                                                                                    |
 | `pbi`        | In case `seq_data` is a subreads BAM, the path to Pacbio index generated with [pbindex](https://github.com/pacificbiosciences/pbbam/). File's name must be composed of the bam file name with the `.pbi` extension. In the other cases, `none` |
-| `start_from` | The value depends on the seq_data file. `ccs` for subreads, `lima` for ccs sequences, `refine` for Full Length data and `mapping` for long reads.                                                                                              |
+| `start_from` | The value depends on the seq_data file. `ccs` for subreads, `lima` for ccs sequences, `refine` for Full Length data, `mapping` for long-read FASTA, and `flair` for full-length FASTQ/FASTA (FLAIR path).                                                                                              |
 
 ```csv
 sample,seq_data,pbi,start_from
@@ -95,7 +96,7 @@ Use the --primers option to specify its location.
 
 The primer file is only used by `LIMA` and `isoseq refine`, so it is required whenever at
 least one samplesheet row uses `start_from` `ccs`, `lima` or `refine`. If every row uses
-`mapping`, neither step runs and `--primers` can be omitted.
+`mapping` or `flair`, neither step runs and `--primers` can be omitted.
 
 ### Reference genome and annotation
 

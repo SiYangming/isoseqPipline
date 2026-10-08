@@ -116,7 +116,7 @@ workflow PIPELINE_INITIALISATION {
         error(
             "Missing required parameter --primers.\n" +
             "A primer FASTA is required when any sample starts from 'ccs', 'lima' or 'refine'.\n" +
-            "It is optional only when every sample uses start_from: 'mapping'.")
+            "It is optional when every sample uses start_from: 'mapping' or 'flair'.")
     }
 
     channel
@@ -304,7 +304,7 @@ def methodsDescriptionText(mqc_methods_yaml) {
 def create_samplesheet_channel(row, chunk, counter) {
     // Check if mandatory seq_data file exists
     if (!file(row[1]).exists()) {
-        error("Please check input samplesheet -> BAM file does not exist!\n${row[1]}")
+        error("Please check input samplesheet -> Sequence data file does not exist!\n${row[1]}")
     }
 
     // returns depends on the starting point
@@ -347,7 +347,18 @@ def create_samplesheet_channel(row, chunk, counter) {
             null
         ] ]
     }
+    else if ( row[0].start_from == 'flair') {
+        return [ [
+            [
+                id:row[0].id + "_" + counter,
+                start_from:row[0].start_from,
+                single_end:true
+            ],
+            file(row[1]),
+            null
+        ] ]
+    }
     else {
-        error("Please check input samplesheet -> start_from value should be either: ccs, lima, refine, or mapping. (${row[0].start_from})")
+        error("Please check input samplesheet -> start_from value should be either: ccs, lima, refine, mapping, or flair. (${row[0].start_from})")
     }
 }

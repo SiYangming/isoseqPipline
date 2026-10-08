@@ -1,0 +1,2 @@
+sample,seq_data,pbi,start_from
+alz,./testdata/alz.1perc.subreads.10000.bam,./testdata/alz.1perc.subreads.10000.bam.pbi,ccs

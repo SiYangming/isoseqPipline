@@ -15,9 +15,9 @@
             },
             "seq_data": {
                 "type": "string",
-                "pattern": "^\\S+\\.(bam|fa|fa\\.gz)$",
+                "pattern": "^\\S+\\.(bam|fa|fasta|fa\\.gz|fasta\\.gz|fastq|fq|fastq\\.gz|fq\\.gz)$",
                 "format": "file-path",
-                "errorMessage": "Sequence data file must be provided, cannot contain spaces and must have extension '.bam', '.fa' or '.fa.gz'"
+                "errorMessage": "Sequence data file must be provided, cannot contain spaces and must have a supported extension (.bam, .fa/.fasta[.gz], .fastq/.fq[.gz])"
             },
             "pbi": {
                 "anyOf": [
@@ -35,8 +35,8 @@
             },
             "start_from": {
                 "type": "string",
-                "enum": ["ccs", "lima", "refine", "mapping"],
-                "errorMessage": "start_from must be one of: ccs, lima, refine, mapping",
+                "enum": ["ccs", "lima", "refine", "mapping", "flair"],
+                "errorMessage": "start_from must be one of: ccs, lima, refine, mapping, flair",
                 "meta": ["start_from"]
             }
         },
@@ -55,6 +55,26 @@
                         "pbi": {
                             "pattern": "^\\S+\\.bam\\.pbi$",
                             "errorMessage": "A PacBio index file ('.bam.pbi') is required when start_from is 'ccs'"
+                        },
+                        "seq_data": {
+                            "pattern": "^\\S+\\.bam$",
+                            "errorMessage": "seq_data must be a BAM file when start_from is 'ccs'"
+                        }
+                    }
+                }
+            },
+            {
+                "if": {
+                    "properties": {
+                        "start_from": { "const": "flair" }
+                    },
+                    "required": ["start_from"]
+                },
+                "then": {
+                    "properties": {
+                        "seq_data": {
+                            "pattern": "^\\S+\\.(fa|fasta|fa\\.gz|fasta\\.gz|fastq|fq|fastq\\.gz|fq\\.gz)$",
+                            "errorMessage": "seq_data must be FASTA/FASTQ when start_from is 'flair'"
                         }
                     }
                 }
