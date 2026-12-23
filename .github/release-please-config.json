@@ -1,0 +1,10 @@
+{
+    "packages": {
+        "snakemake": {
+            "release-type": "simple",
+            "package-name": "snakemake",
+            "changelog-path": "CHANGELOG.md",
+            "include-component-in-tag": true
+        }
+    }
+}

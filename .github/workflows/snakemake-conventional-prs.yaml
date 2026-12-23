@@ -1,4 +1,5 @@
-name: Lint PR
+name: Snakemake Lint PR
+
 on:
   pull_request_target:
     types:
@@ -6,6 +7,8 @@ on:
       - reopened
       - edited
       - synchronize
+    paths:
+      - "snakemake/**"
 
 permissions:
   pull-requests: read
