@@ -15,6 +15,8 @@ Fork sync onto nf-core/isoseq **3.0.1**, then re-apply local-only capabilities.
 - **PBCCS chemistry bundle**: `conf/pbccs-chem-bundle/` for SMRT Analysis 4.0 BAM compatibility
 - Hidden path helpers: `fasta_base_path`, `bam_base_path`, `primers_base_path`
 - Local testdata, plant samplesheets (`T6`, `Medicago_truncatula`), `SERVER_RUN_GUIDE.md`, `scripts/run_T6.sh`
+- **Snakemake workflow**: merged from the former `SiYangming/isoseq.smk` repository into `snakemake/`
+- Repository renamed from `isoseq.nf` to `isoseqPipline`
 
 ### `Changed`
 

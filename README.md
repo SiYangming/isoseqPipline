@@ -112,6 +112,16 @@ We thank the following people for their extensive assistance in the development 
 
 This pipeline has been developed as part of the GENE-SWitCH project. This project has received funding from the European Union's Horizon 2020 Research and Innovation Programme under the grant agreement n° 817998.
 
+## Snakemake workflow
+
+An equivalent Snakemake implementation (CCS → lima → refine → FLNC → align → TAMA, with `minimap2` or `ultra` aligners and `native`/`conda`/`docker`/`apptainer` execution modes) is available in [`snakemake/`](snakemake/README.md). Run it with:
+
+```bash
+cd snakemake
+bash .test/fetch_testdata.sh
+bash run_smk.sh --directory .test --cores 2
+```
+
 ## Contributions and Support
 
 If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
