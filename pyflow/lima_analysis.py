@@ -104,7 +104,7 @@ def run_lima_analysis(
         print("Lima分析完成")
 
         # 版本信息
-        version_cmd = f"{lima_exec} --version | head -n1 | sed 's/lima //g' | sed 's/ (.\+//g'"
+        version_cmd = f"{lima_exec} --version | head -n1 | sed 's/lima //g' | sed 's/ (.\\+//g'"
         version = subprocess.run(
             version_cmd,
             shell=True,

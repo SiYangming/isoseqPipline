@@ -7,10 +7,7 @@ import runpy
 from pathlib import Path
 import shlex
 
-
-def _default_tama_script_path() -> Path:
-    here = Path(__file__).parent
-    return here / "gs-tama-1.0.3" / "tama_go" / "sequence_cleanup" / "tama_flnc_polya_cleanup.py"
+from tama_remote import resolve_tama_script
 
 
 def _derive_prefix_from_fasta(fasta_path: str) -> str:
@@ -35,7 +32,7 @@ def run_tama_polyacleanup(
         output_dir: 输出目录
         prefix: 输出前缀（默认在输入文件名基础上追加 _tama）
         args: 透传给 TAMA 脚本的附加参数（若有）
-        tama_script: TAMA 脚本绝对路径（默认使用仓库内 gs-tama-1.0.3 路径）
+        tama_script: TAMA 脚本绝对路径（默认使用仓库内 gs-tama-1.0.4 路径）
     返回:
         dict: 包含压缩后的输出文件路径与版本信息文件路径
     """
@@ -49,9 +46,9 @@ def run_tama_polyacleanup(
     # 固定输入 fasta 的绝对路径，避免切换工作目录后相对路径失效
     fasta_abs = os.path.abspath(os.path.expanduser(fasta))
 
-    # 解析 TAMA 脚本路径
-    script_path = Path(os.path.expanduser(tama_script)) if tama_script else _default_tama_script_path()
-    use_inprocess = script_path.exists()
+    # 解析 TAMA 脚本路径：显式指定 -> 内置 gs-tama-1.0.4 -> 用户缓存（首次远程下载）-> PATH
+    script_path = resolve_tama_script("tama_go/sequence_cleanup/tama_flnc_polya_cleanup.py", tama_script)
+    use_inprocess = bool(script_path and script_path.is_file())
 
     # 在输出目录内执行，确保生成的文件落在 outdir 下
     cwd_old = os.getcwd()
@@ -87,9 +84,9 @@ def run_tama_polyacleanup(
                 subprocess.run(f"gzip -f {fp}", shell=True, check=True)
 
         # 版本信息（与 nf-core 模块保持风格）
-        # 使用仓库内的 tama_collapse.py 获取版本日期（若存在），否则标记为 unknown
-        collapse_path = Path(__file__).parent / "gs-tama-1.0.3" / "tama_collapse.py"
-        if collapse_path.exists():
+        # 使用 tama_collapse.py 获取版本日期（经内置/缓存/远程解析；均不可用则 unknown）
+        collapse_path = resolve_tama_script("tama_collapse.py")
+        if collapse_path and collapse_path.is_file():
             version_cmd = f"python3 {collapse_path} -version | grep 'tc_version_date_' | sed 's/tc_version_date_//g'"
             version = subprocess.run(version_cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True).stdout.strip()
         else:
@@ -116,7 +113,7 @@ def main():
     parser.add_argument("--outdir", required=True, help="输出目录")
     parser.add_argument("--prefix", default=None, help="输出前缀（默认在输入文件名基础上追加 _tama）")
     parser.add_argument("--args", default="", help="透传给 TAMA 脚本的附加参数")
-    parser.add_argument("--tama-script", default=None, help="tama_flnc_polya_cleanup.py 的绝对路径（默认使用仓库内路径）")
+    parser.add_argument("--tama-script", default=None, help="tama_flnc_polya_cleanup.py 的绝对路径（默认：内置 -> 用户缓存远程下载 -> PATH）")
 
     ns = parser.parse_args()
 

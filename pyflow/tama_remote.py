@@ -1,11 +1,11 @@
 """TAMA 脚本解析 helper：内置 -> 用户缓存（首次从 GitHub 远程 raw 下载）-> PATH。
 
 背景：gs-tama 源码（python3 fork: https://github.com/SiYangming/gs-tama，默认分支 master）
-不随本仓库捆绑（pyflow/gs-tama-1.0.3/ 不内置 gs-tama-1.0.4 目录，仓库保持轻量）。
+不随本仓库捆绑（modules/gstama/native/ 不内置 gs-tama-1.0.4 目录，仓库保持轻量）。
 
 解析链（供 gs_tama.py / tama_polyacleanup.py 使用）：
   1) 显式指定路径（存在即用；指定但不存在时给出提示并继续）
-  2) 模块内置 pyflow/gs-tama-1.0.3/<rel>（若日后内置）
+  2) 模块内置 modules/gstama/native/gs-tama-1.0.4/<rel>（若日后内置）
   3) 用户缓存 ~/.cache/bioskills/gs-tama/<rel>；首次缺失时从
      https://raw.githubusercontent.com/SiYangming/gs-tama/master/<rel> 下载并复用（之后可离线）
   4) 以上均不可用时返回空 Path()，由调用方回退到 PATH 中查找脚本名
@@ -25,8 +25,8 @@ CACHE_ROOT = Path(os.environ.get("BIOSKILLS_CACHE", Path.home() / ".cache" / "bi
 
 
 def _builtin_path(rel: str) -> Path:
-    # 本文件与 gs_tama.py / tama_polyacleanup.py 同目录（pyflow/）
-    return Path(__file__).resolve().parent / "gs-tama-1.0.3" / rel
+    # 本文件与 gs_tama.py / tama_polyacleanup.py 同目录（modules/gstama/native/）
+    return Path(__file__).resolve().parent / "gs-tama-1.0.4" / rel
 
 
 def _download_to_cache(rel: str) -> Path:

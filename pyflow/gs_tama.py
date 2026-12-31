@@ -8,6 +8,8 @@ import runpy
 import shutil
 import re
 
+from tama_remote import resolve_tama_script
+
 
 def _strip_ext(path_str: str) -> str:
     base = os.path.basename(path_str)
@@ -18,7 +20,7 @@ def _strip_ext(path_str: str) -> str:
 
 
 def _default_tama_dir() -> Path:
-    return Path(__file__).parent / "gs-tama-1.0.3"
+    return Path(__file__).parent / "gs-tama-1.0.4"
 
 
 def cmd_run(cmd: str):
@@ -45,7 +47,7 @@ def cmd_run(cmd: str):
 
 def subcmd_polyacleanup(fasta: str, outdir: str, prefix: str | None, args: str, tama_script: str | None):
     """
-    运行 TAMA FLNC polyA 清理（封装自现有 pyflow/tama_polyacleanup.py）
+    运行 TAMA FLNC polyA 清理（委托同目录 tama_polyacleanup.run_tama_polyacleanup）
     """
     from tama_polyacleanup import run_tama_polyacleanup
 
@@ -102,9 +104,9 @@ def subcmd_collapse(
         os.environ["SAMTOOLS_BIN"] = sam_exec
         print(f"指定 samtools 路径: {sam_exec}")
 
-    # 解析脚本路径：优先使用仓库内 gs-tama，再回退到 PATH 中的脚本名
-    script_path = Path(os.path.expanduser(tama_collapse_script)) if tama_collapse_script else (_default_tama_dir() / "tama_collapse.py")
-    use_inprocess = script_path.exists()
+    # 解析脚本路径：显式指定 -> 内置 gs-tama-1.0.4 -> 用户缓存（首次远程下载）-> PATH
+    script_path = resolve_tama_script("tama_collapse.py", tama_collapse_script)
+    use_inprocess = bool(script_path and script_path.is_file())
 
     cwd_old = os.getcwd()
     os.chdir(str(out_path))
@@ -226,8 +228,8 @@ def subcmd_merge(filelist: str, outdir: str, prefix: str | None, args: str, tama
     if not prefix:
         prefix = _strip_ext(filelist_abs)
 
-    script_path = Path(os.path.expanduser(tama_merge_script)) if tama_merge_script else (_default_tama_dir() / "tama_merge.py")
-    use_inprocess = script_path.exists()
+    script_path = resolve_tama_script("tama_merge.py", tama_merge_script)
+    use_inprocess = bool(script_path and script_path.is_file())
 
     cwd_old = os.getcwd()
     os.chdir(str(out_path))
@@ -269,7 +271,7 @@ def main():
     p_poly.add_argument("--outdir", required=True, help="输出目录")
     p_poly.add_argument("--prefix", default=None, help="输出前缀（默认在输入文件名基础上追加 _tama）")
     p_poly.add_argument("--args", default="", nargs='?', help="透传给 TAMA 清理脚本的附加参数（可选）")
-    p_poly.add_argument("--tama-script", default=None, help="tama_flnc_polya_cleanup.py 的绝对路径（默认使用仓库内路径）")
+    p_poly.add_argument("--tama-script", default=None, help="tama_flnc_polya_cleanup.py 的绝对路径（默认：内置 -> 用户缓存远程下载 -> PATH）")
 
     # collapse
     p_col = subparsers.add_parser("collapse", help="运行 TAMA collapse 进行转录本去冗余")
@@ -278,7 +280,7 @@ def main():
     p_col.add_argument("--outdir", required=True, help="输出目录")
     p_col.add_argument("--prefix", default=None, help="输出前缀（默认从 BAM 文件名推断）")
     p_col.add_argument("--args", default="", nargs='?', help="透传给 tama_collapse.py 的附加参数（可选）")
-    p_col.add_argument("--tama-collapse-script", default=None, help="tama_collapse.py 的绝对路径（默认使用仓库内路径）")
+    p_col.add_argument("--tama-collapse-script", default=None, help="tama_collapse.py 的绝对路径（默认：内置 -> 用户缓存远程下载 -> PATH）")
     p_col.add_argument("--samtools-bin", default=None, help="samtools 可执行路径")
 
     # filelist
@@ -296,7 +298,7 @@ def main():
     p_mg.add_argument("--outdir", required=True, help="输出目录")
     p_mg.add_argument("--prefix", default=None, help="输出前缀（默认从 filelist 文件名推断）")
     p_mg.add_argument("--args", default="", nargs='?', help="透传给 tama_merge.py 的附加参数（可选）")
-    p_mg.add_argument("--tama-merge-script", default=None, help="tama_merge.py 的绝对路径（默认使用仓库内路径）")
+    p_mg.add_argument("--tama-merge-script", default=None, help="tama_merge.py 的绝对路径（默认：内置 -> 用户缓存远程下载 -> PATH）")
 
     ns = parser.parse_args()
 
